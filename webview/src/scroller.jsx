@@ -1,6 +1,7 @@
 import React from "react";
 import useChildren from "./use-virtual-children";
 import "./scroller.css";
+import CopyButton from "./copy-button";
 import useSpring from "./use-spring";
 import {
   nextIndex,
@@ -35,7 +36,10 @@ export default function Scroller({
   onToggleAutoJump,
   stats,
   showRemoved,
-  onToggleShowRemoved
+  onToggleShowRemoved,
+  hideChanges,
+  onToggleHideChanges,
+  code
 }) {
   const ref = React.useRef();
   const height = useHeight(ref);
@@ -223,6 +227,9 @@ export default function Scroller({
         stats={stats}
         showRemoved={showRemoved}
         onToggleShowRemoved={onToggleShowRemoved}
+        hideChanges={hideChanges}
+        onToggleHideChanges={onToggleHideChanges}
+        code={code}
       />
       <Markers
         markers={markers}
@@ -273,7 +280,10 @@ const ChangeNav = React.memo(function ChangeNav({
   onToggleAutoJump,
   stats,
   showRemoved,
-  onToggleShowRemoved
+  onToggleShowRemoved,
+  hideChanges,
+  onToggleHideChanges,
+  code
 }) {
   const label = total ? `${index == null ? "–" : index + 1} / ${total}` : "";
   return (
@@ -287,7 +297,11 @@ const ChangeNav = React.memo(function ChangeNav({
         ▲
       </button>
       <span className="change-nav-label">
-        {total ? `Change ${label}` : "No changes"}
+        {hideChanges
+          ? "Changes hidden"
+          : total
+            ? `Change ${label}`
+            : "No changes"}
       </span>
       <button
         title="Next change (↓)"
@@ -335,6 +349,29 @@ const ChangeNav = React.memo(function ChangeNav({
         >
           Removed
         </button>
+      )}
+      {onToggleHideChanges && (
+        <button
+          className={"change-nav-extra" + (hideChanges ? " on" : "")}
+          title={
+            hideChanges
+              ? "Showing only the code: click to show the changes again"
+              : "Show only the code of this commit, to select and copy it"
+          }
+          aria-pressed={!!hideChanges}
+          onClick={onToggleHideChanges}
+        >
+          Hide changes
+        </button>
+      )}
+      {code != null && (
+        <CopyButton
+          className="change-nav-extra"
+          text={code}
+          title="Copy the whole file as it was in this commit"
+        >
+          Copy code
+        </CopyButton>
       )}
       {onOpenSearch && (
         <button

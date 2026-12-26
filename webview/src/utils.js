@@ -46,10 +46,7 @@ export function upperBound(offsets, value) {
 
 export function clampScrollTop(top, contentHeight, containerHeight) {
   const viewportHeight = Math.max(0, Number(containerHeight) || 0);
-  const maxTop = Math.max(
-    0,
-    (Number(contentHeight) || 0) - viewportHeight
-  );
+  const maxTop = Math.max(0, (Number(contentHeight) || 0) - viewportHeight);
   const requestedTop = Number(top);
   const safeTop = Number.isFinite(requestedTop) ? requestedTop : 0;
   return Math.min(maxTop, Math.max(0, safeTop));

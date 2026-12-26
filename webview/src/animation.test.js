@@ -91,10 +91,7 @@ describe("offsets", () => {
       const end = start + sum(hs.slice(area.start, area.end + 1));
       const middle = (end + start) / 2;
       const best = end - start > container ? start : middle - container / 2;
-      return Math.min(
-        Math.max(0, content - container),
-        Math.max(0, best)
-      );
+      return Math.min(Math.max(0, content - container), Math.max(0, best));
     };
     [10, 20, 40, 100].forEach(container => {
       [
@@ -112,9 +109,7 @@ describe("offsets", () => {
       });
     });
 
-    expect(
-      getScrollTopFromOffsets({ start: 0, end: 0 }, offsets, 100)
-    ).toBe(0);
+    expect(getScrollTopFromOffsets({ start: 0, end: 0 }, offsets, 100)).toBe(0);
     expect(clampScrollTop(2500, 120, 600)).toBe(0);
     expect(clampScrollTop(2500, 1200, 600)).toBe(600);
     expect(clampScrollTop(-20, 1200, 600)).toBe(0);

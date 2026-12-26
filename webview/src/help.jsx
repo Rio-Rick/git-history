@@ -63,6 +63,10 @@ export function HelpDialog({ onClose }) {
           Lines a commit removed are hidden. Click a red “lines removed” row (or
           the Removed button) to see them.
         </p>
+        <p className="help-note">
+          Hide changes shows only the code of the commit. Copy code copies the
+          whole file. Click the SHA at the top to copy it.
+        </p>
         <button onClick={onClose}>Close</button>
       </div>
     </div>

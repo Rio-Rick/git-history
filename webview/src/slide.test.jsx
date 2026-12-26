@@ -368,3 +368,38 @@ describe("removed lines", () => {
     expect($(".removed-header").textContent).toContain("1 line removed");
   });
 });
+
+describe("hide changes and copy", () => {
+  afterEach(() => window.localStorage.clear());
+  const toggle = () =>
+    fireEvent.click(
+      $$(".change-nav button").find(b => b.textContent === "Hide changes")
+    );
+
+  test("hides removed lines and markers, and brings them back", () => {
+    const [newer] = getSlides(["a\nc\n", "a\nb\nc\n"], "js");
+    show({ lines: newer, changes: getChanges(newer) });
+    expect($(".removed-header")).not.toBeNull();
+    toggle();
+    expect($(".removed-header")).toBeNull();
+    expect($$(".marker-change").length).toBe(0);
+    expect(nav().textContent).toMatch(/Changes hidden/);
+    expect($("code").textContent).not.toContain("b");
+    toggle();
+    expect($(".removed-header")).not.toBeNull();
+  });
+
+  test("copies the whole file of the commit", async () => {
+    const writeText = vi.fn().mockResolvedValue();
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText }
+    });
+    show({ ...makeVersion(), commit: { content: "all\nof it\n" } });
+    fireEvent.click(
+      $$(".change-nav button").find(b => b.textContent === "Copy code")
+    );
+    expect(writeText).toHaveBeenCalledWith("all\nof it\n");
+    await vi.waitFor(() => expect(nav().textContent).toMatch(/Copied!/));
+  });
+});

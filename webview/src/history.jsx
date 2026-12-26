@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useSwipeable } from "react-swipeable";
 import useSpring from "./use-spring";
 import Slide from "./slide";
+import CopyButton from "./copy-button";
 import { isTyping } from "./utils";
 import "./comment-box.css";
 
@@ -52,6 +53,24 @@ function CommitInfo({ commit, move, onClick }) {
               </a>
             ) : (
               `on ${commit.date.toDateString()}`
+            )}
+            {isActive && commit.hash && (
+              <React.Fragment>
+                <CopyButton
+                  className="sha-button sha-value"
+                  text={commit.hash}
+                  title={`${commit.hash}\nClick to copy the full SHA`}
+                >
+                  {commit.hash.slice(0, 8)}
+                </CopyButton>
+                <CopyButton
+                  className="sha-button"
+                  text={`git checkout ${commit.hash}`}
+                  title={`Copy: git checkout ${commit.hash}`}
+                >
+                  Copy checkout
+                </CopyButton>
+              </React.Fragment>
             )}
           </div>
         </div>

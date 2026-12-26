@@ -32,6 +32,7 @@ const HIDDEN_STYLE = Object.freeze({ height: 0, opacity: 0 });
 const HEADER_STYLE = Object.freeze({ height: ROW_HEIGHT, opacity: 1 });
 const REMOVED_STYLE = Object.freeze({ height: ROW_HEIGHT, opacity: 0.9 });
 const NO_KEYS = new Set();
+const NO_CHANGES = [];
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
@@ -165,7 +166,10 @@ function Slide({
   onToggleShowRemoved,
   isOpen,
   forceOpen,
-  onToggleHeader
+  onToggleHeader,
+  hideChanges,
+  onToggleHideChanges,
+  code
 }) {
   const heights = useMemo(
     () =>
@@ -258,6 +262,9 @@ function Slide({
           stats={stats}
           showRemoved={showRemoved}
           onToggleShowRemoved={onToggleShowRemoved}
+          hideChanges={hideChanges}
+          onToggleHideChanges={onToggleHideChanges}
+          code={code}
         />
       </pre>
     </React.Fragment>
@@ -272,7 +279,27 @@ export default function SlideWrapper({ time, version }) {
     () => addRemovedHeaders(versionLines, versionChanges),
     [versionLines, versionChanges]
   );
-  const { lines, changes, headers } = view;
+
+  // With the changes hidden only the code of this version is shown, without
+  // removed lines, markers or animation, so it is easy to select and copy
+  const [hideChanges, setHideChanges] = usePersistentState(
+    "git-history:hide-changes",
+    false
+  );
+  const ownLines = useMemo(
+    () => versionLines.filter(line => line.middle),
+    [versionLines]
+  );
+  const { lines, changes, headers } = hideChanges
+    ? { lines: ownLines, changes: NO_CHANGES, headers: NO_CHANGES }
+    : view;
+
+  // The whole file of this version (the page only has the rows on screen)
+  const code = useMemo(
+    () =>
+      version.commit?.content ?? ownLines.map(line => line.content).join("\n"),
+    [version.commit, ownLines]
+  );
 
   // Most lines do not move: only the ones that enter or leave are animated
   const plan = useMemo(() => planAnimation(lines), [lines]);
@@ -311,6 +338,7 @@ export default function SlideWrapper({ time, version }) {
   );
 
   const styles = useMemo(() => {
+    if (hideChanges) return lines.map(() => ({}));
     const result = animateLines(t, plan);
     if (!headers.length) return result;
     if (!settled) {
@@ -332,7 +360,17 @@ export default function SlideWrapper({ time, version }) {
       }
     });
     return result;
-  }, [t, plan, settled, headers, changes, lines, forceOpen, isOpen]);
+  }, [
+    t,
+    plan,
+    settled,
+    headers,
+    changes,
+    lines,
+    forceOpen,
+    isOpen,
+    hideChanges
+  ]);
 
   const stats = useMemo(() => {
     let added = 0;
@@ -358,6 +396,9 @@ export default function SlideWrapper({ time, version }) {
       isOpen={isOpen}
       forceOpen={forceOpen}
       onToggleHeader={onToggleHeader}
+      hideChanges={hideChanges}
+      onToggleHideChanges={() => setHideChanges(!hideChanges)}
+      code={code}
     />
   );
 }

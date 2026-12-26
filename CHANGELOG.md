@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.2.0
+
+- The active commit shows its short SHA (click to copy the full one) and a
+  Copy checkout button.
+- Hide changes shows only the code of a commit; Copy code copies the whole file.
+
 ## 2.1.0
 
 - Removed lines are now part of the change navigation. A commit that only
